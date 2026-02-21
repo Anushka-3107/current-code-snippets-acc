@@ -1,0 +1,214 @@
+<main class="app-wrap -planner-bg">
+  <div class="app-container">
+    <div class="c-apTopsection" style="padding-bottom: 1rem;">
+      <div class="c-breadcrumbs__container">
+        <div role="navigation" aria-label="secondary navigation" class="c-breadcrumbs__container-left">
+          <ol class="c-breadcrumbs__wrap" aria-label="primary navigation">
+            <li class="c-breadcrumbs__item">
+              <a routerLink="/" class="c-breadcrumbs__link" aria-label="Home">
+                <i class="icon-home-new" aria-hidden="true"></i>
+              </a>
+            </li>
+            <li class="c-breadcrumbs__item" style="pointer-events: none;" aria-current="page">
+              Plan Under Review
+            </li>
+          </ol>
+        </div>
+      </div>
+      <div class="c-apTopsection__inner">
+        <div class="c-apTopsection__left">
+          <a href="/" class="c-apTopsection__backBtn" aria-label="Go back to previous screen">
+            <i class="icon-arrow-left" aria-hidden="true"></i>
+          </a>
+          <div class="c-apTopsection__title" role="heading" aria-level="1">Plan Under Review</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="c-planner-tab__right-sec">
+      <div class="c-planner-tab__top-filter" style="padding: 1rem;">
+        <div class="c-lyt-control">
+          <div class="c-success-stories__explore-header">
+            <div class="c-lyt-control__tabs -asset-details">
+              <div role="tablist" aria-label="Tabs Label" class="c-tabs__wrap c-lyt-control__tabs-wrapper">
+                <button type="button" class="c-tabs__btn" role="tab" aria-controls="underReview" style="color: black"
+                  [attr.aria-selected]="!isUnderReviewTabActive" (click)="switchTabs(false)">
+                  <span>Ideas Under Review</span>
+                </button>
+                <button type="button" class="c-tabs__btn" role="tab" aria-controls="reviewed" style="color: black"
+                  [attr.aria-selected]="isUnderReviewTabActive" (click)="switchTabs(true)">
+                  <span>Reviewed Ideas</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="c-lyt-control__right-wrap">
+              <div class="c-lyt-control__views-wrap">
+                <a role="button" aria-label="list view" href="javascript:void(0)" (click)="setList()"
+                  class="c-lyt-control__view-btn icon-list-view" [class.-active]="isPendingListView"></a>
+                <a role="button" aria-label="grid view" href="javascript:void(0)" (click)="setGrid()"
+                  class="c-lyt-control__view-btn icon-grid-view" [class.-active]="isPendingGridView"></a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIST VIEW -->
+      <div class="c-planner-tab__onecol-layout" style="margin-top: 1.5rem">
+        <div class="c-planner-tab__list-view -plan" *ngIf="isPendingListView">
+         
+          <div *ngIf="plansList && plansList.length; else noData" class="c-opportinuty-listing" style="padding-top: 1%;">
+            <div class="c-opportunity-card" *ngFor="let plan of plansList; let i = index"
+              [ngClass]="{ '-active': hoveredIndex === i, 'highlight': !isUnderReviewTabActive }"
+              (mouseenter)="activateThreedot(); hoveredIndex = i"
+              (mouseleave)="hoveredIndex = null"
+              (click)="navigateToPlanDetail(plan)">
+              <div class="c-opportunity-card__wrapper" role="region" (mouseenter)="activateThreedot()">
+                <div class="c-opportunity-card__title">
+                  <div class="c-product-card__top-left-sml">ID {{ plan.PlansID }}</div>
+                  <div class="c-product-card__wrapper-img-text icon-star" [ngClass]="{
+                      '-purple': plan.CurrentStatusNm === 'Pending Onboarding' || plan.CurrentStatusNm === 'Ready To Onboard',
+                      '-green': plan.CurrentStatusNm === 'Completed Onboarding' || plan.CurrentStatusNm === 'Approved' ,
+                      '-pink': plan.CurrentStatusNm === 'Cancelled' || plan.CurrentStatusNm === 'Not Approved' || plan.CurrentStatusNm === 'New',
+                  }">
+                    {{ plan.CurrentStatusNm }}
+                  </div>
+                </div>
+
+                <h2 class="c-opportunity-card__title-left"
+                  [attr.data-tooltip]="plan.PlanName"
+                  [ngClass]="{'truncated': plan?.PlanName?.length > 50}">
+                  {{ plan?.PlanName?.length > 50 ? (plan.PlanName | slice: 0 : 50) + '...' : plan?.PlanName }}
+                </h2>
+
+                <section class="c-opportunity-card__flex">
+                  <div class="c-opportunity-card__flex-box">
+                    <div class="c-opportunity-card__flex-title">Solution</div>
+                    <div class="c-opportunity-card__flex-para -elipses"
+                      [ngClass]="{'plantruncated': plan?.Solution?.length > 20}"
+                      [attr.data-tooltip]="plan?.Solution">
+                      {{ plan?.Solution?.length > 20 ? (plan?.Solution | slice: 0 : 20) + '...' : plan?.Solution }}
+                    </div>
+                  </div>
+
+                  <div class="c-opportunity-card__flex-box" *ngIf="plan.ProductId != ''">
+                    <div class="c-opportunity-card__flex-title">Product Name</div>
+                    <div class="c-opportunity-card__flex-para"
+                      [ngClass]="{'plantruncated': plan?.ProductName?.length > 20}"
+                      [attr.data-tooltip]="plan?.ProductId + ' - ' + plan?.ProductName">
+                      {{ plan?.ProductName?.length > 20
+                          ? (plan.ProductId + ' - ' + (plan?.ProductName | slice: 0 : 20) + '...')
+                          : (plan.ProductId + ' - ' + plan?.ProductName) }}
+                    </div>
+                  </div>
+
+                  <div class="c-opportunity-card__flex-box" *ngIf="plan.ServiceArea">
+                    <div class="c-opportunity-card__flex-title">Service Area</div>
+                    <div class="c-opportunity-card__flex-para"
+                      [ngClass]="{'plantruncated': plan?.ServiceArea?.length > 20}"
+                      [attr.data-tooltip]="plan?.ServiceArea">
+                      {{ plan?.ServiceArea?.length > 20 ? (plan?.ServiceArea | slice: 0 : 20) + '...' : plan?.ServiceArea }}
+                    </div>
+                  </div>
+                  <div class="c-opportunity-card__flex-box" *ngIf="!plan.ServiceArea"></div>
+                </section>
+              </div>
+            </div>
+
+            <div class="c-opportinuty-listing__lazy-load-text" *ngIf="!allPlansFetched">
+              <a href="javascript:;" (click)="loadMore()" role="button" class="loadMoreBtn">{{ planFetchStatus }}</a>
+            </div>
+          </div>
+
+          <ng-template #noData>
+            <p style="padding: 1%; text-align: center;">No Results Found</p>
+          </ng-template>
+        </div>
+      </div>
+
+      <!-- GRID VIEW -->
+      <div class="c-planner-tab__list-view" *ngIf="isPendingGridView">
+        <div class="c-product-listing -grid" *ngIf="plansList && plansList.length; else noData1" style="padding-top: 1%;">
+          <div class="c-opportunity-card" [ngClass]="{'highlight': !isUnderReviewTabActive}"
+            *ngFor="let plan of plansList" role="region">
+            <div class="c-product-card__wrapper" (mouseenter)="activateThreedot()" (click)="navigateToPlanDetail(plan)">
+              <div class="c-product-card__top">
+                <div class="c-product-card__top-left">
+                  <div class="c-product-card__top-left-sml">ID {{ plan.PlansID }}</div>
+                  <h3 class="c-product-card__top-left-title"
+                    [attr.data-tooltip]="plan.PlanName"
+                    [ngClass]="{'truncated': plan?.PlanName?.length > 20}">
+                    {{ plan?.PlanName?.length > 20 ? (plan.PlanName | slice: 0 : 20) + '...' : plan?.PlanName }}
+                  </h3>
+                </div>
+
+                <div class="c-product-card__top-right">
+                  <div class="c-product-card__wrapper-img-text icon-star" [ngClass]="{
+                      '-purple': plan.CurrentStatusNm === 'Pending Onboarding' || plan.CurrentStatusNm === 'Ready To Onboard',
+    '-green': plan.CurrentStatusNm === 'Completed Onboarding' || plan.CurrentStatusNm === 'Approved',
+    '-pink': plan.CurrentStatusNm === 'Cancelled' || plan.CurrentStatusNm === 'Not Approved' || plan.CurrentStatusNm === 'New' 
+                  }">
+                    {{ plan.CurrentStatusNm }}
+                  </div>
+                </div>
+              </div>
+
+              <div class="c-product-card__content">
+                <div class="c-product-card__content-left">
+                  <div class="c-product-card__grid-box" style="padding-bottom: 4%">
+                    <div class="c-product-card__grid-title">Solution</div>
+                    <div class="c-opportunity-card__flex-para -elipses"
+                      [ngClass]="{'plantruncated': plan?.Solution?.length > 35}"
+                      [attr.data-tooltip]="plan?.Solution">
+                      {{ plan?.Solution?.length > 40 ? (plan?.Solution | slice: 0 : 40) + '...' : plan?.Solution }}
+                    </div>
+                  </div>
+
+                  <div class="c-product-card__grid-box" style="padding-bottom: 4%" *ngIf="plan.ProductId">
+                    <div class="c-product-card__desc-title">Product Name</div>
+                    <div class="c-product-card__desc-para"
+                      [ngClass]="{'plantruncated': plan?.ProductName?.length > 35}"
+                      [attr.data-tooltip]="plan?.ProductId + ' - ' + plan?.ProductName">
+                      {{ plan?.ProductName?.length > 35
+                          ? (plan.ProductId + ' - ' + (plan?.ProductName | slice: 0 : 35) + '...')
+                          : (plan.ProductId + ' - ' + plan?.ProductName) }}
+                    </div>
+                  </div>
+
+                  <div class="c-product-card__grid-box" style="padding-bottom: 1%" *ngIf="plan.ServiceArea">
+                    <div class="c-product-card__grid-title">Service Area</div>
+                    <div class="c-product-card__grid-option"
+                      [ngClass]="{'plantruncated': plan?.ServiceArea?.length > 35}"
+                      [attr.data-tooltip]="plan?.ServiceArea">
+                      {{ plan?.ServiceArea?.length > 35 ? (plan?.ServiceArea | slice: 0 : 35) + '...' : plan?.ServiceArea }}
+                    </div>
+                  </div>
+
+                  <div class="c-product-card__grid-box" *ngIf="!plan.ServiceArea"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <ng-template #noData1>
+          <p style="padding: 1%; text-align: center;">No Results Found</p>
+        </ng-template>
+
+        <div class="c-opportinuty-listing__lazy-load-text" *ngIf="!allPlansFetched">
+          <a href="javascript:;" (click)="loadMore()" role="button" class="loadMoreBtn">{{ planFetchStatus }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div *ngIf="IdeaNewSubmitted" class="popup">
+  <div class="popup-content">
+    <p>You have a new idea submission related to your product. Please review the details to approve or reject the idea.</p>
+    <br>
+    <button class="ok-btn" (click)="UPdateIdeas()">OK</button>
+    <button class="cancel-btn" (click)="closeIdeaPopup()">Cancel</button>
+  </div>
+</div>
